@@ -14,11 +14,23 @@ type Product = {
   description?: string | null; price: number; sizes?: string[]; colors?: string[];
   stock_status?: string; image_urls?: string[];
 };
-type Video = { id: string; seller_id: string; product_id?: string | null; title?: string | null; source_type: string; source_url?: string | null; caption?: string | null };
+type Video = { id: string; seller_id: string; product_id?: string | null; title?: string | null; source_type: string; source_url?: string | null; signed_url?: string; caption?: string | null };
 
 const money = (value: number) => new Intl.NumberFormat("en-UG", { maximumFractionDigits: 0 }).format(value);
 const location = (s: Seller) => [s.location_name, s.district, s.city].filter(Boolean).join(", ");
-const videoLink = (v: Video) => v.source_url || "#";
+const videoLink = (v: Video) => v.source_url || v.signed_url || "#";
+const embedUrl = (v: Video) => {
+  if (!v.source_url) return null;
+  if (v.source_type === "youtube_embed") {
+    const id = v.source_url.match(/(?:youtu\\.be\\/|v=|embed\\/)([A-Za-z0-9_-]{6,})/)?.[1];
+    return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  }
+  if (v.source_type === "tiktok_embed") {
+    const id = v.source_url.match(/\\/video\\/(\\d+)/)?.[1];
+    return id ? `https://www.tiktok.com/player/v1/${id}` : null;
+  }
+  return null;
+};
 
 export default function Marketplace({ categories, sellers, products, videos }: {
   categories: Category[]; sellers: Seller[]; products: Product[]; videos: Video[];
@@ -101,7 +113,7 @@ export default function Marketplace({ categories, sellers, products, videos }: {
 
       {tab === "stores" && (filteredSellers.length ? <div className="store-grid">{filteredSellers.map(s => <article className="store-card" key={s.id}><div className="store-monogram">{s.business_name.slice(0,1).toUpperCase()}</div><div><span className="item-category">{categoryName(s.category_id)}</span><h3>{s.business_name}{s.verified && <span className="verified"> ✓</span>}</h3><p>{location(s) || "Uganda"}{s.delivery_available ? " · Delivery available" : ""}</p>{s.price_min != null && <small>From UGX {money(s.price_min)}{s.price_max != null ? ` – ${money(s.price_max)}` : ""}</small>}</div>{whatsappLink(s.whatsapp) && <a className="contact-link" href={whatsappLink(s.whatsapp)!} target="_blank" rel="noreferrer">Contact ↗</a>}</article>)}</div> : <div className="empty-state"><b>No approved boutiques to show yet.</b><p>We are opening ZURI to real Ugandan sellers. Shops appear here after review and approval.</p><a href="/sell">Register your boutique ↗</a></div>)}
 
-      {tab === "videos" && (filteredVideos.length ? <div className="video-grid">{filteredVideos.map(v => <article className="video-card" key={v.id}><div className="video-frame"><a href={videoLink(v)} target="_blank" rel="noreferrer">▶<span>Open seller video</span></a></div><p>{sellerById.get(v.seller_id)?.business_name}</p><b>{v.title || v.caption || "Seller video"}</b></article>)}</div> : <div className="empty-state"><b>Seller videos will appear here.</b><p>Only videos submitted by sellers or authorised for ZURI will be shown. TikTok and YouTube links are both supported.</p><a href="/sell">Submit your shop and videos ↗</a></div>)}
+      {tab === "videos" && (filteredVideos.length ? <div className="video-grid">{filteredVideos.map(v => <article className="video-card" key={v.id}><div className="video-frame">{v.signed_url ? <video controls playsInline preload="metadata" src={v.signed_url}/> : embedUrl(v) ? <iframe src={embedUrl(v)!} title={v.title || "Seller video"} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen/> : <a href={videoLink(v)} target="_blank" rel="noreferrer">▶<span>Open seller video</span></a>}</div><p>{sellerById.get(v.seller_id)?.business_name}</p><b>{v.title || v.caption || "Seller video"}</b></article>)}</div> : <div className="empty-state"><b>Seller videos will appear here.</b><p>Only videos submitted by sellers or authorised for ZURI will be shown. TikTok and YouTube links are both supported.</p><a href="/sell">Submit your shop and videos ↗</a></div>)}
     </section>
 
     <section className="seller-band"><div><p className="kicker">FOR UGANDAN BUSINESSES</p><h2>Put your products<br/><em>where customers are looking.</em></h2><p>Create a store, list your real products and share videos of your latest collections.</p></div><a className="orange-button" href="/sell">Start your seller application ↗</a></section>

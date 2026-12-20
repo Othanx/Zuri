@@ -19,6 +19,19 @@ export default function SellPage() {
   useEffect(() => {
     fetch(`${SUPABASE_URL}/rest/v1/categories?select=id,name&active=eq.true&order=sort_order.asc`, { headers: { apikey: SUPABASE_KEY } })
       .then(r => r.ok ? r.json() : []).then(setCategories).catch(() => setCategories([]));
+    const saved = localStorage.getItem("zuri-seller-session");
+    if (saved) {
+      try {
+        const value = JSON.parse(saved);
+        if (value.token && value.userId) {
+          fetch(`${SUPABASE_URL}/rest/v1/sellers?select=id,status&owner_id=eq.${value.userId}&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${value.token}` } })
+            .then(r => r.ok ? r.json() : []).then(rows => {
+              if (rows[0]?.id) { setSession(value); setSellerId(rows[0].id); setSellerStatus(rows[0].status || "pending"); }
+              else localStorage.removeItem("zuri-seller-session");
+            }).catch(() => localStorage.removeItem("zuri-seller-session"));
+        }
+      } catch { localStorage.removeItem("zuri-seller-session"); }
+    }
   }, []);
 
   async function register(e: FormEvent<HTMLFormElement>) {
@@ -27,6 +40,16 @@ export default function SellPage() {
     const email = String(form.get("email") || "");
     const password = String(form.get("password") || "");
     const businessName = String(form.get("business_name") || "").trim();
+    const draft = {
+      business_name: businessName,
+      description: String(form.get("description") || ""),
+      category_id: String(form.get("category_id") || "") || null,
+      whatsapp: String(form.get("whatsapp") || "").replace(/[^0-9]/g, ""),
+      location_name: String(form.get("location_name") || ""),
+      district: String(form.get("district") || ""),
+      city: "Kampala"
+    };
+    if (!isLogin) localStorage.setItem("zuri-seller-draft", JSON.stringify(draft));
     const slug = businessName.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.random().toString(36).slice(2, 6);
     try {
       const auth = await fetch(isLogin ? `${SUPABASE_URL}/auth/v1/token?grant_type=password` : `${SUPABASE_URL}/auth/v1/signup`, {
@@ -41,26 +64,35 @@ export default function SellPage() {
       if (isLogin) {
         const existing = await fetch(`${SUPABASE_URL}/rest/v1/sellers?select=id,status&owner_id=eq.${userId}&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } });
         const rows = await existing.json();
-        if (!existing.ok || !rows[0]?.id) throw new Error("No seller application was found for this account. Register your boutique first.");
-        setSession({ token, userId }); setSellerId(rows[0].id); setSellerStatus(rows[0].status || "pending");
-        setStatus("Signed in. You can submit new seller videos for review."); setBusy(false); return;
+        if (!existing.ok) throw new Error("Could not retrieve your seller application.");
+        if (rows[0]?.id) {
+          setSession({ token, userId }); localStorage.setItem("zuri-seller-session", JSON.stringify({ token, userId }));
+          setSellerId(rows[0].id); setSellerStatus(rows[0].status || "pending");
+          setStatus("Signed in. Your seller dashboard is ready."); setBusy(false); return;
+        }
+        const savedDraft = localStorage.getItem("zuri-seller-draft");
+        if (!savedDraft) throw new Error("No seller profile was found for this account. Please register your boutique first on this device.");
+        const recovered = JSON.parse(savedDraft);
+        const recoveredSlug = String(recovered.business_name || "boutique").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.random().toString(36).slice(2, 6);
+        const created = await fetch(`${SUPABASE_URL}/rest/v1/sellers`, {
+          method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "return=representation" },
+          body: JSON.stringify({ ...recovered, owner_id: userId, slug: recoveredSlug, status: "pending", verified: false })
+        });
+        const createdRows = await created.json();
+        if (!created.ok || !createdRows[0]?.id) throw new Error(createdRows.message || "Your account is confirmed, but the saved business profile could not be restored.");
+        setSession({ token, userId }); localStorage.setItem("zuri-seller-session", JSON.stringify({ token, userId }));
+        setSellerId(createdRows[0].id); setSellerStatus("pending");
+        setStatus("Your saved business profile has been restored and submitted for review."); setBusy(false); return;
       }
-      const profile = {
-        owner_id: userId, business_name: businessName, slug,
-        description: String(form.get("description") || ""),
-        category_id: String(form.get("category_id") || "") || null,
-        whatsapp: String(form.get("whatsapp") || "").replace(/[^0-9]/g, ""),
-        location_name: String(form.get("location_name") || ""),
-        district: String(form.get("district") || ""),
-        city: "Kampala", status: "pending", verified: false
-      };
+      const profile = { ...draft, owner_id: userId, slug, status: "pending", verified: false };
       const saved = await fetch(`${SUPABASE_URL}/rest/v1/sellers`, {
         method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "return=representation" },
         body: JSON.stringify(profile)
       });
       const savedData = await saved.json();
       if (!saved.ok) throw new Error(savedData.message || savedData.details || "Account created, but seller profile could not be saved.");
-      setSession({ token, userId }); setSellerId(savedData[0]?.id || ""); setSellerStatus("pending");
+      setSession({ token, userId }); localStorage.setItem("zuri-seller-session", JSON.stringify({ token, userId }));
+      setSellerId(savedData[0]?.id || ""); setSellerStatus("pending");
       setStatus("Seller application submitted. Your store is pending review. You can now submit a video for review.");
     } catch (err) { setStatus(err instanceof Error ? err.message : "Something went wrong."); }
     setBusy(false);

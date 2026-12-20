@@ -1,2 +1,29 @@
-const products = [{name:'Everyday Linen Set',brand:'Kampala Atelier',price:'UGX 85,000',tag:'NEW',image:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=80'},{name:'Urban Essential Tee',brand:'Noma Studio',price:'UGX 35,000',tag:'BESTSELLER',image:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80'},{name:'Classic Street Sneakers',brand:'Street Culture UG',price:'UGX 120,000',tag:'TRENDING',image:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80'},{name:'Soft Tailored Dress',brand:'Mirembe Wear',price:'UGX 95,000',tag:'JUST IN',image:'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=700&q=80'}];
-export default function Home(){return <main><div className="announcement">Discover local style. Shop Uganda’s fashion scene. <span>→</span></div><header className="nav"><a className="logo" href="#">ZURI<span>.</span></a><nav><a href="#discover">Discover</a><a href="#designers">Designers</a><a href="#categories">Categories</a></nav><div className="nav-actions"><button className="search">⌕ <span>Search styles...</span></button><button className="iconbtn" aria-label="Shopping bag">♧</button><a className="sell" href="#sell">Sell on ZURI ↗</a></div></header><section className="hero"><div className="hero-copy"><p className="eyebrow">THE NEW WAVE OF UGANDAN FASHION</p><h1>Style that<br/><em>speaks</em> you.</h1><p className="sub">Your next favorite fit is closer than you think. Discover independent Ugandan brands, unique pieces, and the people behind the style.</p><div className="hero-buttons"><a className="primary" href="#discover">Explore the collection <span>↗</span></a><a className="secondary" href="#designers">Meet the makers</a></div><div className="proof"><div className="avatars"><i>J</i><i>M</i><i>A</i></div><span><b>Local talent.</b><br/>Fresh finds every day.</span></div></div><div className="hero-art"><div className="art-card"><div className="art-label">ZURI EDITION / 001</div><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=85" alt="Fashion editorial model wearing contemporary street style"/><div className="art-caption"><span>THE STREET EDIT</span><b>Wear your story.</b></div></div><div className="round-stamp">MADE<br/>IN UG<br/>✳</div></div></section><section className="categories" id="categories"><div><p className="eyebrow">FIND YOUR FIT</p><h2>Shop by mood.</h2></div><div className="category-list"><a href="#discover">Streetwear <span>↗</span></a><a href="#discover">Everyday <span>↗</span></a><a href="#discover">Tailored <span>↗</span></a><a href="#discover">Accessories <span>↗</span></a></div></section><section className="products" id="discover"><div className="section-head"><div><p className="eyebrow">CURATED FOR YOU</p><h2>The latest finds<span>.</span></h2></div><a href="#discover" className="viewall">View all products ↗</a></div><div className="product-grid">{products.map((p)=><article className="product" key={p.name}><div className="product-image"><img src={p.image} alt={p.name}/><span className="tag">{p.tag}</span><button className="heart" aria-label="Save item">♡</button></div><p className="brand">{p.brand}</p><h3>{p.name}</h3><b className="price">{p.price}</b></article>)}</div></section><section className="sell-banner" id="sell"><div><p className="eyebrow">YOUR BRAND. YOUR MOMENT.</p><h2>Made something<br/><em>worth discovering?</em></h2><p>Bring your fashion business to a community that’s ready to find you.</p></div><a className="primary" href="mailto:hello@zuri.ug">Start selling on ZURI ↗</a></section><footer><a className="logo" href="#">ZURI<span>.</span></a><p>Fashion. Discovered. Delivered.</p><span>© 2026 ZURI Marketplace</span></footer></main>}
+import Marketplace from "./marketplace";
+
+type Row = Record<string, any>;
+
+async function loadRows(table: string, query: string): Promise<Row[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return [];
+  try {
+    const response = await fetch(`${url}/rest/v1/${table}?${query}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      next: { revalidate: 60 },
+    });
+    if (!response.ok) return [];
+    return await response.json();
+  } catch {
+    return [];
+  }
+}
+
+export default async function Home() {
+  const [categories, sellers, products, videos] = await Promise.all([
+    loadRows("categories", "select=id,name,slug&active=eq.true&order=sort_order.asc"),
+    loadRows("sellers", "select=id,business_name,slug,description,category_id,whatsapp,location_name,district,city,delivery_available,price_min,price_max,currency,verified&status=eq.approved&order=business_name.asc"),
+    loadRows("products", "select=id,seller_id,category_id,name,description,price,sizes,colors,stock_status,image_urls&active=eq.true&order=created_at.desc&limit=100"),
+    loadRows("product_videos", "select=id,seller_id,product_id,title,source_type,source_url,caption&active=eq.true&moderation_status=eq.approved&rights_confirmed=eq.true&order=created_at.desc&limit=30"),
+  ]);
+  return <Marketplace categories={categories} sellers={sellers} products={products} videos={videos} />;
+}

@@ -25,6 +25,21 @@ export default async function Home() {
     loadRows("products", "select=id,seller_id,category_id,name,description,price,sizes,colors,stock_status,image_urls&active=eq.true&order=created_at.desc&limit=100"),
     loadRows("product_videos", "select=id,seller_id,product_id,title,source_type,source_url,caption&active=eq.true&moderation_status=eq.approved&rights_confirmed=eq.true&order=created_at.desc&limit=30"),
   ]);
+  const signedProducts = await Promise.all(products.map(async (product: Row) => {
+    const imageUrls = await Promise.all((product.image_urls || []).map(async (path: string) => {
+      if (String(path).startsWith("http")) return path;
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/sign/seller-media/${path}`, {
+          method: "POST", headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "", Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresIn: 3600 }), next: { revalidate: 60 }
+        });
+        if (!response.ok) return "";
+        const data = await response.json();
+        return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1${data.signedURL}`;
+      } catch { return ""; }
+    }));
+    return { ...product, image_urls: imageUrls.filter(Boolean) };
+  }));
   const videos = await Promise.all(rawVideos.map(async (video: Row) => {
     if (video.source_type !== "uploaded" || !video.media_path) return video;
     try {
@@ -37,5 +52,5 @@ export default async function Home() {
       return { ...video, signed_url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1${data.signedURL}` };
     } catch { return video; }
   }));
-  return <Marketplace categories={categories as any} sellers={sellers as any} products={products as any} videos={videos as any} />;
+  return <Marketplace categories={categories as any} sellers={sellers as any} products={signedProducts as any} videos={videos as any} />;
 }

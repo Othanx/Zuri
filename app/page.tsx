@@ -37,5 +37,5 @@ export default async function Home() {
       return { ...video, signed_url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1${data.signedURL}` };
     } catch { return video; }
   }));
-  return <Marketplace categories={categories} sellers={sellers} products={products} videos={videos} />;
+  return <Marketplace categories={categories as any} sellers={sellers as any} products={products as any} videos={videos as any} />;
 }

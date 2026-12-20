@@ -19,11 +19,23 @@ async function loadRows(table: string, query: string): Promise<Row[]> {
 }
 
 export default async function Home() {
-  const [categories, sellers, products, videos] = await Promise.all([
+  const [categories, sellers, products, rawVideos] = await Promise.all([
     loadRows("categories", "select=id,name,slug&active=eq.true&order=sort_order.asc"),
     loadRows("sellers", "select=id,business_name,slug,description,category_id,whatsapp,location_name,district,city,delivery_available,price_min,price_max,currency,verified&status=eq.approved&order=business_name.asc"),
     loadRows("products", "select=id,seller_id,category_id,name,description,price,sizes,colors,stock_status,image_urls&active=eq.true&order=created_at.desc&limit=100"),
     loadRows("product_videos", "select=id,seller_id,product_id,title,source_type,source_url,caption&active=eq.true&moderation_status=eq.approved&rights_confirmed=eq.true&order=created_at.desc&limit=30"),
   ]);
+  const videos = await Promise.all(rawVideos.map(async (video: Row) => {
+    if (video.source_type !== "uploaded" || !video.media_path) return video;
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/sign/seller-media/${video.media_path}`, {
+        method: "POST", headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "", Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ expiresIn: 3600 }), next: { revalidate: 60 }
+      });
+      if (!response.ok) return video;
+      const data = await response.json();
+      return { ...video, signed_url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1${data.signedURL}` };
+    } catch { return video; }
+  }));
   return <Marketplace categories={categories} sellers={sellers} products={products} videos={videos} />;
 }

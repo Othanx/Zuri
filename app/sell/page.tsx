@@ -154,15 +154,17 @@ export default function SellPage() {
       <button className="orange-button form-submit" disabled={busy}>{busy ? "Please wait..." : isLogin ? "Sign in ↗" : "Create seller account ↗"}</button>
       <p className="form-footnote">{isLogin ? "Use the email and password from your seller registration." : "Your seller application starts as pending. Public listings are only visible after approval."}</p>
       <button type="button" className="switch-auth" onClick={() => setIsLogin(!isLogin)}>{isLogin ? "New to ZURI? Register your boutique" : "Already applied? Sign in"}</button>
-    </form> : <form className="seller-form" onSubmit={submitVideo}>
+    </form> : <div className="seller-form">
       <h2>Seller dashboard</h2><p className="form-note">Your store status: <strong>{sellerStatus}</strong>. {sellerStatus === "approved" ? "You can now list products and submit videos." : "Your store is awaiting approval. You can submit videos for review while you wait."}</p>{sellerStatus === "approved" && <form className="product-form" onSubmit={submitProduct}><h3>Add a product</h3><label>Product name<input name="name" required placeholder="e.g. Linen two-piece set"/></label><label>Description<textarea name="description" rows={2}/></label><div className="form-columns"><label>Category<select name="category_id" defaultValue=""><option value="">Choose category</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Price in UGX<input name="price" type="number" min="0" required placeholder="85000"/></label></div><div className="form-columns"><label>Sizes<input name="sizes" placeholder="S, M, L, XL"/></label><label>Colours<input name="colors" placeholder="Black, cream"/></label></div><div className="form-columns"><label>Availability<select name="stock_status"><option value="available">Available</option><option value="limited">Limited</option><option value="made_to_order">Made to order</option><option value="sold_out">Sold out</option></select></label><label>Product photo<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required/></label></div><button className="orange-button form-submit" disabled={busy}>{busy ? "Saving..." : "Add product ↗"}</button></form>}
+      <form className="video-submission-form" onSubmit={submitVideo}>
       <div className="video-source-tabs"><button type="button" className={videoType === "upload" ? "selected" : ""} onClick={() => setVideoType("upload")}>Upload video</button><button type="button" className={videoType === "tiktok" ? "selected" : ""} onClick={() => setVideoType("tiktok")}>TikTok link</button><button type="button" className={videoType === "youtube" ? "selected" : ""} onClick={() => setVideoType("youtube")}>YouTube link</button></div>
       <label>Video title<input name="title" placeholder="e.g. New arrivals this week"/></label>
       <label>Caption<textarea name="caption" rows={2} placeholder="Describe what customers are seeing"/></label>
       {videoType === "upload" ? <label>Video file<input name="video" type="file" accept="video/mp4,video/quicktime,video/webm"/></label> : <label>Public video URL<input name="source_url" type="url" required placeholder={videoType === "tiktok" ? "https://www.tiktok.com/..." : "https://www.youtube.com/..."}/></label>}
       <label className="rights-check"><input type="checkbox" name="rights" required/> I own this video or have permission to submit and display it on ZURI.</label>
       <button className="orange-button form-submit" disabled={busy}>{busy ? "Submitting..." : "Submit video for review ↗"}</button>
-    </form>}
+      </form>
+    </div>}
     {status && <p className="seller-status" role="status">{status}</p>}
     <footer className="market-footer"><a className="brandmark" href="/">ZURI<span>.</span></a><p>Ugandan fashion. Easier to discover.</p><span>© 2026 ZURI</span></footer>
   </main>;

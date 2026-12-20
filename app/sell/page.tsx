@@ -12,6 +12,7 @@ export default function SellPage() {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [sellerId, setSellerId] = useState("");
+  const [sellerStatus, setSellerStatus] = useState("pending");
   const [videoType, setVideoType] = useState<"upload" | "tiktok" | "youtube">("upload");
   const [isLogin, setIsLogin] = useState(false);
 
@@ -38,10 +39,10 @@ export default function SellPage() {
       const userId = authData.user?.id;
       if (!token || !userId) { setStatus("Your account was created. Check your email to confirm it, then switch to Sign in to continue."); setBusy(false); return; }
       if (isLogin) {
-        const existing = await fetch(`${SUPABASE_URL}/rest/v1/sellers?select=id&owner_id=eq.${userId}&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } });
+        const existing = await fetch(`${SUPABASE_URL}/rest/v1/sellers?select=id,status&owner_id=eq.${userId}&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } });
         const rows = await existing.json();
         if (!existing.ok || !rows[0]?.id) throw new Error("No seller application was found for this account. Register your boutique first.");
-        setSession({ token, userId }); setSellerId(rows[0].id);
+        setSession({ token, userId }); setSellerId(rows[0].id); setSellerStatus(rows[0].status || "pending");
         setStatus("Signed in. You can submit new seller videos for review."); setBusy(false); return;
       }
       const profile = {
@@ -59,8 +60,38 @@ export default function SellPage() {
       });
       const savedData = await saved.json();
       if (!saved.ok) throw new Error(savedData.message || savedData.details || "Account created, but seller profile could not be saved.");
-      setSession({ token, userId }); setSellerId(savedData[0]?.id || "");
+      setSession({ token, userId }); setSellerId(savedData[0]?.id || ""); setSellerStatus("pending");
       setStatus("Seller application submitted. Your store is pending review. You can now submit a video for review.");
+    } catch (err) { setStatus(err instanceof Error ? err.message : "Something went wrong."); }
+    setBusy(false);
+  }
+
+  async function submitProduct(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault(); if (!session || !sellerId || sellerStatus !== "approved") return;
+    setBusy(true); setStatus("");
+    const form = new FormData(e.currentTarget);
+    try {
+      const image = form.get("image") as File;
+      if (!image || !image.size) throw new Error("Choose a product photo.");
+      if (image.size > 10 * 1024 * 1024) throw new Error("Product photo must be 10 MB or smaller.");
+      const path = `${session.userId}/products/${Date.now()}-${image.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+      const upload = await fetch(`${SUPABASE_URL}/storage/v1/object/seller-media/${path}`, {
+        method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.token}`, "Content-Type": image.type || "image/jpeg", "x-upsert": "false" }, body: image
+      });
+      if (!upload.ok) { const err = await upload.json(); throw new Error(err.message || "Product photo upload failed."); }
+      const payload = {
+        seller_id: sellerId, name: String(form.get("name") || "").trim(),
+        description: String(form.get("description") || ""), category_id: String(form.get("category_id") || "") || null,
+        price: Number(form.get("price")), sizes: String(form.get("sizes") || "").split(",").map(x => x.trim()).filter(Boolean),
+        colors: String(form.get("colors") || "").split(",").map(x => x.trim()).filter(Boolean), image_urls: [path],
+        stock_status: String(form.get("stock_status") || "available"), active: true
+      };
+      const saved = await fetch(`${SUPABASE_URL}/rest/v1/products`, {
+        method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.token}`, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(payload)
+      });
+      if (!saved.ok) { const err = await saved.json(); throw new Error(err.message || err.details || "Product could not be saved."); }
+      setStatus("Product submitted successfully and is now listed in your approved store.");
+      (e.currentTarget as HTMLFormElement).reset();
     } catch (err) { setStatus(err instanceof Error ? err.message : "Something went wrong."); }
     setBusy(false);
   }
@@ -124,7 +155,7 @@ export default function SellPage() {
       <p className="form-footnote">{isLogin ? "Use the email and password from your seller registration." : "Your seller application starts as pending. Public listings are only visible after approval."}</p>
       <button type="button" className="switch-auth" onClick={() => setIsLogin(!isLogin)}>{isLogin ? "New to ZURI? Register your boutique" : "Already applied? Sign in"}</button>
     </form> : <form className="seller-form" onSubmit={submitVideo}>
-      <h2>Submit a seller video</h2><p className="form-note">Your application is registered. You can submit a video while your store is reviewed.</p>
+      <h2>Seller dashboard</h2><p className="form-note">Your store status: <strong>{sellerStatus}</strong>. {sellerStatus === "approved" ? "You can now list products and submit videos." : "Your store is awaiting approval. You can submit videos for review while you wait."}</p>{sellerStatus === "approved" && <form className="product-form" onSubmit={submitProduct}><h3>Add a product</h3><label>Product name<input name="name" required placeholder="e.g. Linen two-piece set"/></label><label>Description<textarea name="description" rows={2}/></label><div className="form-columns"><label>Category<select name="category_id" defaultValue=""><option value="">Choose category</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Price in UGX<input name="price" type="number" min="0" required placeholder="85000"/></label></div><div className="form-columns"><label>Sizes<input name="sizes" placeholder="S, M, L, XL"/></label><label>Colours<input name="colors" placeholder="Black, cream"/></label></div><div className="form-columns"><label>Availability<select name="stock_status"><option value="available">Available</option><option value="limited">Limited</option><option value="made_to_order">Made to order</option><option value="sold_out">Sold out</option></select></label><label>Product photo<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required/></label></div><button className="orange-button form-submit" disabled={busy}>{busy ? "Saving..." : "Add product ↗"}</button></form>}
       <div className="video-source-tabs"><button type="button" className={videoType === "upload" ? "selected" : ""} onClick={() => setVideoType("upload")}>Upload video</button><button type="button" className={videoType === "tiktok" ? "selected" : ""} onClick={() => setVideoType("tiktok")}>TikTok link</button><button type="button" className={videoType === "youtube" ? "selected" : ""} onClick={() => setVideoType("youtube")}>YouTube link</button></div>
       <label>Video title<input name="title" placeholder="e.g. New arrivals this week"/></label>
       <label>Caption<textarea name="caption" rows={2} placeholder="Describe what customers are seeing"/></label>

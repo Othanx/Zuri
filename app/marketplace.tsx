@@ -21,14 +21,20 @@ const location = (s: Seller) => [s.location_name, s.district, s.city].filter(Boo
 const videoLink = (v: Video) => v.source_url || v.signed_url || "#";
 const embedUrl = (v: Video) => {
   if (!v.source_url) return null;
-  if (v.source_type === "youtube_embed") {
-    const id = v.source_url.match(/(?:youtu\\.be\\/|v=|embed\\/)([A-Za-z0-9_-]{6,})/)?.[1];
-    return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
-  }
-  if (v.source_type === "tiktok_embed") {
-    const id = v.source_url.match(/\\/video\\/(\\d+)/)?.[1];
-    return id ? `https://www.tiktok.com/player/v1/${id}` : null;
-  }
+  try {
+    const url = new URL(v.source_url);
+    if (v.source_type === "youtube_embed") {
+      const id = url.hostname.includes("youtu.be")
+        ? url.pathname.split("/").filter(Boolean)[0]
+        : url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).pop();
+      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+    if (v.source_type === "tiktok_embed") {
+      const parts = url.pathname.split("/video/");
+      const id = parts[1]?.split("/")[0];
+      return id ? `https://www.tiktok.com/player/v1/${id}` : null;
+    }
+  } catch { return null; }
   return null;
 };
 

@@ -7,7 +7,8 @@ export const metadata: Metadata = {
     template: "%s | ZURI",
   },
   description: "Discover Ugandan fashion brands, boutiques, clothing, shoes and accessories on ZURI. Find local style by category, location and budget.",
-  applicationName: "ZURI",\n  icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
+  applicationName: "ZURI",
+  icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
   keywords: ["Ugandan fashion", "Kampala boutiques", "Uganda clothing", "fashion marketplace Uganda", "local fashion brands"],
   openGraph: {
     title: "ZURI — Fashion. Discovered. Delivered.",

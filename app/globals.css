@@ -170,3 +170,5 @@ body{background:#050505;color:#fff;font-family:Manrope,"DM Sans",sans-serif}
  .zuri-mobile-nav button .nav-icon{font-size:21px!important;line-height:1.1!important}
  .zuri-mobile-nav button>span:last-child{font-size:10px!important}
 }
+
+@media(max-width:760px){.market-nav .zuri-notifications svg{display:block;width:23px;height:23px;color:#ff7900}.market-nav .zuri-notifications:before{display:none!important}}

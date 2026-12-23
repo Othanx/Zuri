@@ -172,3 +172,19 @@ body{background:#050505;color:#fff;font-family:Manrope,"DM Sans",sans-serif}
 }
 
 @media(max-width:760px){.market-nav .zuri-notifications svg{display:block;width:23px;height:23px;color:#ff7900}.market-nav .zuri-notifications:before{display:none!important}}
+
+/* Targeted correction: prevent duplicate Discover label and headline collision */
+@media(max-width:760px){
+ .market-nav nav{display:none!important}
+ .discovery-heading{display:none!important}
+ .brand-hero .hero-copy{left:25px!important;top:37px!important;width:66%!important;max-width:245px!important;z-index:5!important}
+ .brand-hero h1{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;font-size:29px!important;line-height:1.08!important;letter-spacing:-.055em!important;margin:0 0 10px!important;white-space:normal!important}
+ .brand-hero h1 .hero-title-line{display:block!important;position:static!important;float:none!important;clear:both!important;transform:none!important;white-space:nowrap!important;line-height:1.08!important}
+ .brand-hero h1 .hero-title-accent{color:#ff7900!important}
+ .brand-hero h1 em{display:block!important;font-style:normal!important}
+ .brand-hero .hero-desc{display:block!important;position:static!important;margin:0 0 15px!important;line-height:1.4!important}
+ .brand-hero .orange-button{position:static!important;white-space:nowrap!important}
+ .market-nav .brandmark{gap:7px!important}
+ .market-nav .zuri-logo-symbol{display:block!important;flex:0 0 36px!important;width:36px!important;height:28px!important;color:#ff7900!important;background:transparent!important;clip-path:none!important;overflow:visible!important}
+ .market-nav .brandmark b{display:block!important;color:#fff!important;font-family:Arial,sans-serif!important;font-size:25px!important;font-weight:800!important;letter-spacing:-1.5px!important;line-height:1!important}
+}

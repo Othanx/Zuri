@@ -27,3 +27,76 @@ body{background:#050505;color:#fff;font-family:Manrope,"DM Sans",sans-serif}
 .zuri-mobile-nav{position:fixed;z-index:50;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);height:66px;display:flex;justify-content:space-around;align-items:center;background:#050505;border-top:1px solid #222;padding:4px 8px env(safe-area-inset-bottom);}.zuri-mobile-nav button{border:0;background:transparent;color:#aaa;font:inherit;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:48px;cursor:pointer}.zuri-mobile-nav button:first-letter{font-size:20px}.zuri-mobile-nav button.active{color:#ff7900}.zuri-mobile-nav button span{font-size:10px}
 .seller-band{margin:16px 18px;padding:22px;background:#111;border:1px solid #252525;border-radius:12px;display:block}.seller-band h2{font-size:28px}.seller-band .orange-button{margin-top:10px}.brand-note,.market-footer{display:none}
 @media(min-width:521px){.marketplace{box-shadow:0 0 0 1px #222}.brand-hero .art-frame{height:400px}}
+
+/* REFERENCE-LOCKED ZURI MOBILE HOME: precise structure based on approved handset screenshot */
+@media(max-width:760px){
+ html,body{background:#050505!important;color:#fff!important;margin:0!important}
+ .marketplace{width:100%;max-width:430px;min-height:100dvh;margin:0 auto;background:#050505!important;color:#fff!important;padding:0 0 calc(68px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;overflow-x:hidden!important}
+ .topline{display:none!important}
+ .market-nav{order:1;height:58px!important;min-height:58px;padding:0 20px!important;background:#050505!important;border:0!important;display:flex!important;align-items:center;justify-content:space-between}
+ .market-nav .brandmark{display:flex;align-items:center;gap:7px;text-decoration:none;color:#fff!important;font-size:25px!important;letter-spacing:-1px!important}
+ .market-nav .brandmark b{font-size:25px;font-weight:800;letter-spacing:-1.3px}
+ .zuri-logo-symbol{display:inline-flex;width:33px;height:30px;align-items:center;justify-content:center;background:#ff7900;color:#050505;font-weight:900;font-size:27px;font-style:italic;line-height:1;clip-path:polygon(0 0,100% 0,72% 42%,100% 42%,0 100%,28% 58%,0 58%)}
+ .market-nav .seller-cta.zuri-notifications{display:flex!important;background:transparent!important;color:#ff7900!important;border:0!important;padding:5px!important;font-size:25px!important;line-height:1}
+ .market-nav nav{display:none!important}
+ .discovery-bar{order:2;padding:0 16px 10px!important;background:#050505!important;border:0!important}
+ .discovery-heading,.filter-row{display:none!important}
+ .searchbox{height:41px!important;width:100%;border:0!important;border-radius:23px!important;background:#303030!important;padding:0 13px!important;display:flex;gap:10px}
+ .searchbox span{color:#fff!important;font-size:22px!important}
+ .searchbox input{font-size:12px!important;color:#fff!important;background:transparent!important}
+ .searchbox input::placeholder{color:#d0d0d0!important;opacity:1}
+ .brand-hero{order:3!important;position:relative!important;display:block!important;height:248px!important;min-height:248px!important;padding:0 12px 12px!important;margin:0!important;background:#050505!important;overflow:hidden!important}
+ .hero-copy{display:block!important;position:absolute!important;z-index:3!important;left:25px!important;top:36px!important;width:57%!important;padding:0!important}
+ .hero-copy .kicker,.hero-proof{display:none!important}
+ .brand-hero h1{font-size:29px!important;line-height:1.04!important;letter-spacing:-.06em!important;margin:0 0 10px!important;color:#fff!important}
+ .brand-hero h1 em{font-style:normal!important;color:#ff7900!important}
+ .hero-desc{font-size:11px!important;line-height:1.4!important;color:#fff!important;margin:0 0 15px!important}
+ .hero-copy .orange-button{background:#ff7900!important;color:#050505!important;border-radius:22px!important;padding:10px 14px!important;font-size:10px!important;display:inline-flex!important;align-items:center;gap:8px!important}
+ .hero-copy .orange-button span{margin:0!important;font-size:15px!important}
+ .hero-art{position:absolute!important;inset:0 12px 12px 12px!important;display:block!important;width:auto!important;height:auto!important}
+ .art-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:12px!important;background:#171717 url("https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1000&q=85") center 28%/cover no-repeat!important;overflow:hidden!important}
+ .art-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.96) 0%,rgba(0,0,0,.8) 32%,rgba(0,0,0,.12) 72%,rgba(255,121,0,.1) 100%)!important}
+ .art-orange,.art-caption,.art-stamp,.hero-art-note{display:none!important}
+ .category-section{order:4!important;padding:17px 16px 18px!important;margin:0!important;background:#fff!important;color:#080808!important;border-radius:20px 20px 0 0!important}
+ .category-section .section-title{display:none!important}
+ .category-tiles{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:14px!important;grid-template-columns:none!important;padding:0 0 4px!important;scrollbar-width:none!important}
+ .category-tiles::-webkit-scrollbar,.item-grid::-webkit-scrollbar{display:none!important}
+ .category-tile{flex:0 0 54px!important;min-width:54px!important;min-height:0!important;height:auto!important;padding:0!important;border:0!important;background:transparent!important;color:#080808!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;transform:none!important}
+ .category-tile:before{content:""!important;display:block!important;width:40px!important;height:40px!important;border-radius:50%!important;background:linear-gradient(145deg,#242424,#aaa)!important;box-shadow:none!important}
+ .category-tile:nth-child(2):before{background:linear-gradient(145deg,#f0c9a6,#7d4a2e)!important}
+ .category-tile:nth-child(3):before{background:linear-gradient(145deg,#111,#888)!important}
+ .category-tile:nth-child(4):before{background:linear-gradient(145deg,#292929,#d5b38c)!important}
+ .category-tile:nth-child(5):before{background:linear-gradient(145deg,#333,#999)!important}
+ .category-tile .tile-index,.category-tile .tile-arrow{display:none!important}
+ .category-tile b{font-size:10px!important;font-weight:600!important;letter-spacing:0!important;white-space:nowrap!important}
+ .results-section{order:5!important;padding:15px 16px 24px!important;margin:0!important;background:#fff!important;color:#080808!important}
+ .results-head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 13px!important}
+ .results-head>div:first-child{min-width:0!important}
+ .results-head .kicker,.results-head .section-subtitle{display:none!important}
+ .results-head h2{font-size:0!important;line-height:1.2!important;margin:0!important;letter-spacing:-.03em!important;color:#080808!important}
+ .results-head h2:before{content:"Trending This Week 🔥"!important;font-size:16px!important;white-space:nowrap!important}
+ .tabs{margin:0!important;display:flex!important;gap:0!important;flex-shrink:0!important}
+ .tabs button{display:none!important}
+ .tabs button:nth-child(1){display:block!important;border:0!important;background:transparent!important;color:#080808!important;padding:2px 0!important;font-size:10px!important;font-weight:700!important}
+ .tabs button:nth-child(1):after{content:" →"!important}
+ .tabs button span{display:none!important}
+ .item-grid{display:flex!important;grid-template-columns:none!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:9px!important;padding:0 0 3px!important;scrollbar-width:none!important}
+ .item-card{flex:0 0 calc((100% - 18px)/3)!important;min-width:0!important;background:#fff!important;border:0!important;position:relative!important}
+ .item-photo{height:112px!important;aspect-ratio:1/1!important;position:relative!important;border-radius:8px!important;background:#e7e7e7!important;overflow:hidden!important}
+ .item-photo img{width:100%!important;height:100%!important;object-fit:cover!important}
+ .item-photo .stock{display:none!important}
+ .product-heart{position:absolute!important;right:5px!important;top:5px!important;color:#aaa!important;background:rgba(255,255,255,.8)!important;border-radius:50%!important;width:17px!important;height:17px!important;display:grid!important;place-items:center!important;font-size:14px!important;line-height:1!important}
+ .item-info{padding:7px 1px 0!important}
+ .item-info .item-category,.item-info h3,.item-info p,.contact-link{display:none!important}
+ .product-bottom{display:block!important;margin:0!important}
+ .product-bottom>b{font-size:10px!important;font-weight:700!important;color:#080808!important;white-space:nowrap!important}
+ .empty-state{padding:22px 10px!important;background:#fff!important;color:#080808!important;border:0!important}
+ .empty-state>b{font-size:12px!important}
+ .empty-state p{font-size:10px!important}
+ .seller-band,.brand-note,.market-footer{display:none!important}
+ .zuri-mobile-nav{position:fixed!important;z-index:100!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;width:min(100%,430px)!important;height:calc(62px + env(safe-area-inset-bottom))!important;padding:4px 8px env(safe-area-inset-bottom)!important;display:flex!important;align-items:center!important;justify-content:space-around!important;background:#fff!important;border-top:1px solid #e8e8e8!important}
+ .zuri-mobile-nav button{min-width:48px!important;border:0!important;background:transparent!important;color:#666!important;font-family:inherit!important;font-size:10px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important}
+ .zuri-mobile-nav button.active{color:#ff7900!important}
+ .zuri-mobile-nav button>span{font-size:10px!important}
+}
+@media(min-width:761px){.marketplace{max-width:430px!important;min-height:100vh!important;box-shadow:0 0 0 1px #252525!important;background:#050505!important}.zuri-mobile-nav{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;width:430px!important}.topline,.market-footer,.brand-note,.seller-band{display:none!important}}

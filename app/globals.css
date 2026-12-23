@@ -220,3 +220,18 @@ body{background:#050505;color:#fff;font-family:Manrope,"DM Sans",sans-serif}
  .marketplace{max-width:430px!important}
  .brand-hero{border-radius:0!important}
 }
+
+/* Tight geometry pass against supplied reference */
+@media(max-width:760px){
+ .market-nav{padding-left:20px!important;padding-right:20px!important}
+ .market-nav .brandmark{gap:7px!important}
+ .market-nav .zuri-logo-symbol{width:43px!important;height:30px!important;flex:0 0 43px!important;display:block!important;color:#ff7900!important}
+ .market-nav .brandmark b{font-family:Arial,Helvetica,sans-serif!important;font-size:27px!important;font-weight:800!important;letter-spacing:-1.8px!important}
+ .brand-hero{margin:0!important;width:100%!important;height:248px!important;min-height:248px!important;border-radius:0!important}
+ .brand-hero:before{background:linear-gradient(90deg,#050505 0%,rgba(5,5,5,.97) 35%,rgba(5,5,5,.72) 62%,rgba(255,121,0,.25) 100%)!important}
+ .hero-copy{left:25px!important;top:37px!important;width:70%!important;max-width:260px!important}
+ .brand-hero h1{font-size:30px!important;line-height:1.06!important;letter-spacing:-1.5px!important;margin-bottom:10px!important}
+ .hero-desc{font-size:12px!important;line-height:1.35!important;margin-bottom:15px!important}
+ .hero-copy .orange-button{padding:10px 16px!important;font-size:11px!important}
+ .category-section{border-radius:0!important}
+}

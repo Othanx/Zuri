@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 type Category={id:string;name:string;slug:string};
 type Seller={id:string;business_name:string;slug:string;description?:string|null;category_id?:string|null;whatsapp?:string|null;location_name?:string|null;district?:string|null;city?:string|null;delivery_available?:boolean;price_min?:number|null;price_max?:number|null;verified?:boolean};
 type Product={id:string;seller_id:string;category_id?:string|null;name:string;description?:string|null;price:number;stock_status?:string;image_urls?:string[]};

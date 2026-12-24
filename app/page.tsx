@@ -1,56 +1,33 @@
-import Marketplace from "./marketplace";
+"use client";
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, Search, ShoppingBag, Play, Heart, Star, MapPin, X, Plus, Check } from "lucide-react";
 
-type Row = Record<string, any>;
-
-async function loadRows(table: string, query: string): Promise<Row[]> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return [];
-  try {
-    const response = await fetch(`${url}/rest/v1/${table}?${query}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-      next: { revalidate: 60 },
-    });
-    if (!response.ok) return [];
-    return await response.json();
-  } catch {
-    return [];
-  }
-}
-
-export default async function Home() {
-  const [categories, sellers, products, rawVideos] = await Promise.all([
-    loadRows("categories", "select=id,name,slug&active=eq.true&order=sort_order.asc"),
-    loadRows("sellers", "select=id,business_name,slug,description,category_id,whatsapp,location_name,district,city,delivery_available,price_min,price_max,currency,verified&status=eq.approved&order=business_name.asc"),
-    loadRows("products", "select=id,seller_id,category_id,name,description,price,sizes,colors,stock_status,image_urls&active=eq.true&order=created_at.desc&limit=100"),
-    loadRows("product_videos", "select=id,seller_id,product_id,title,source_type,source_url,caption&active=eq.true&moderation_status=eq.approved&rights_confirmed=eq.true&order=created_at.desc&limit=30"),
-  ]);
-  const signedProducts = await Promise.all(products.map(async (product: Row) => {
-    const imageUrls = await Promise.all((product.image_urls || []).map(async (path: string) => {
-      if (String(path).startsWith("http")) return path;
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/sign/seller-media/${path}`, {
-          method: "POST", headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "", Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ expiresIn: 3600 }), next: { revalidate: 60 }
-        });
-        if (!response.ok) return "";
-        const data = await response.json();
-        return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1${data.signedURL}`;
-      } catch { return ""; }
-    }));
-    return { ...product, image_urls: imageUrls.filter(Boolean) };
-  }));
-  const videos = await Promise.all(rawVideos.map(async (video: Row) => {
-    if (video.source_type !== "uploaded" || !video.media_path) return video;
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/sign/seller-media/${video.media_path}`, {
-        method: "POST", headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "", Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ expiresIn: 3600 }), next: { revalidate: 60 }
-      });
-      if (!response.ok) return video;
-      const data = await response.json();
-      return { ...video, signed_url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1${data.signedURL}` };
-    } catch { return video; }
-  }));
-  return <Marketplace categories={categories as any} sellers={sellers as any} products={signedProducts as any} videos={videos as any} />;
+const items = [
+  {id:1,name:"Sculpted Linen Set",brand:"AURA STUDIO",price:185000,category:"Women",image:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=85",tag:"JUST IN"},
+  {id:2,name:"Everyday Form Shirt",brand:"STUDIO KAMPALA",price:95000,category:"Men",image:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=85"},
+  {id:3,name:"The Sunday Dress",brand:"MILA LABEL",price:220000,category:"Women",image:"https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=900&q=85",tag:"BESTSELLER"},
+  {id:4,name:"Utility Overshirt",brand:"NORTH 256",price:145000,category:"Men",image:"https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=85"},
+  {id:5,name:"Soft Structure Bag",brand:"AURA STUDIO",price:130000,category:"Accessories",image:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85"},
+  {id:6,name:"After Hours Jacket",brand:"NORTH 256",price:265000,category:"Men",image:"https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=85",tag:"LIMITED"}
+];
+const money=(n:number)=>"UGX "+n.toLocaleString("en-UG");
+export default function Home(){
+ const [category,setCategory]=useState("All"),[search,setSearch]=useState(""),[cart,setCart]=useState<number[]>([]),[open,setOpen]=useState(false),[notice,setNotice]=useState("");
+ const visible=useMemo(()=>items.filter(p=>(category==="All"||p.category===category)&& (p.name+" "+p.brand).toLowerCase().includes(search.toLowerCase())),[category,search]);
+ const bag=cart.map(id=>items.find(p=>p.id===id)!).filter(Boolean),total=bag.reduce((s,p)=>s+p.price,0);
+ function add(id:number){setCart(v=>[...v,id]);setNotice("Added to your bag");window.setTimeout(()=>setNotice(""),1600)}
+ return <main>
+  <div className="topline"><span>INDEPENDENT STYLE. DISCOVERED IN ONE PLACE.</span><span>DELIVERING ACROSS UGANDA ↗</span></div>
+  <header className="nav"><a className="logo" href="#"><b>Z</b>URI<span>.</span></a><nav><a href="#shop">Discover</a><a href="#shop" onClick={()=>setCategory("Women")}>Women</a><a href="#shop" onClick={()=>setCategory("Men")}>Men</a><a href="#boutiques">Boutiques</a><a href="#motion"><Play size={11}/> ZURI Motion</a></nav><div className="navright"><label><Search size={16}/><input placeholder="Search pieces, labels..." value={search} onChange={e=>setSearch(e.target.value)}/></label><button className="bag" onClick={()=>setOpen(true)}><ShoppingBag size={19}/><i>{cart.length}</i></button></div></header>
+  <section className="hero"><div className="herotext"><p className="eyebrow">— THE NEW WAY TO FIND YOUR STYLE</p><h1>Wear what<br/><em>moves</em> you<span>.</span></h1><p className="intro">A new home for Uganda’s independent fashion. Discover the labels, people and pieces shaping what we wear next.</p><div className="actions"><a className="orangebtn" href="#shop">Explore the edit <ArrowRight size={16}/></a><a className="plainlink" href="#boutiques">Meet the boutiques ↗</a></div><small>01 / 03　 ━━━━━　 THE KAMPALA EDITION</small></div><div className="heroimg"><div className="heroimglabel">THE NEW<br/><strong>LOCAL</strong><br/>FASHION CULTURE</div><span>EDITORIAL / KAMPALA, UG</span></div><i className="slash"/></section>
+  <div className="ticker">DISCOVER LOCAL LABELS　✳　SHOP THE LOOK　✳　STYLE HAS A NEW ADDRESS　✳　DISCOVER LOCAL LABELS　✳　SHOP THE LOOK</div>
+  <section className="section" id="shop"><div className="sectionhead"><div><p className="eyebrow">— THE ZURI SELECTION</p><h2>Good taste.<br/><em>Great finds.</em></h2></div><p>Considered pieces from independent boutiques and emerging labels. All in one place, ready to find their way to you.</p></div><div className="toolbar"><div>{["All","Women","Men","Accessories"].map(c=><button className={category===c?"chosen":""} key={c} onClick={()=>setCategory(c)}>{c}</button>)}</div><span>CURATED FOR YOU　↘</span></div><div className="grid">{visible.map((p,i)=><motion.article key={p.id} className="product" initial={{opacity:0,y:16}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.05}}><div className="photo"><img src={p.image} alt={p.name}/>{p.tag&&<b className="tag">{p.tag}</b>}<button className="heart" aria-label="Save"><Heart size={17}/></button><button className="quick" onClick={()=>add(p.id)}><Plus size={15}/> QUICK ADD</button></div><div className="productline"><div><small>{p.brand}</small><h3>{p.name}</h3></div><span><Star size={11} fill="currentColor"/> 4.9</span></div><p className="price">{money(p.price)}</p></motion.article>)}</div>{visible.length===0&&<p className="empty">No pieces found. Try another search.</p>}</section>
+  <section className="motion" id="motion"><div className="motionphoto"><div className="play"><Play fill="currentColor"/></div><small>ZURI MOTION / 001</small></div><div className="motioncopy"><p className="eyebrow">— MORE THAN A PRODUCT PHOTO</p><h2>See it.<br/><em>Feel it.</em><br/>Make it yours.</h2><p>Real style moves. Watch boutique stories, see pieces in motion and shop straight from the video.</p><a className="orangebtn" href="#boutiques">Explore ZURI Motion <ArrowRight size={16}/></a></div></section>
+  <section className="section boutiques" id="boutiques"><div className="sectionhead"><div><p className="eyebrow">— THE PEOPLE BEHIND THE PIECES</p><h2>Meet your new<br/><em>favourites.</em></h2></div><a className="plainlink" href="#shop">Explore all boutiques ↗</a></div><div className="boutiquegrid">{[["AURA STUDIO","Quiet confidence. Thoughtful design.","KAMPALA","photo-1529139574466-a303027c1d8b"],["STUDIO KAMPALA","Everyday essentials, reimagined.","KAMPALA","photo-1525507119028-ed4c629a60a3"],["MILA LABEL","Made for your own kind of occasion.","ENTEBBE","photo-1483985988355-763728e1935b"]].map(([name,desc,place,img])=><article key={name}><div className="boutiquepic" style={{backgroundImage:"url(https://images.unsplash.com/"+img+"?auto=format&fit=crop&w=900&q=85)"}}/><small><MapPin size={11}/> {place}</small><h3>{name}</h3><p>{desc}</p></article>)}</div></section>
+  <section className="newsletter"><div><p className="eyebrow">— THE GOOD STUFF, FIRST</p><h2>Stay in the <em>know.</em></h2><p>New drops, boutique stories and the pieces worth knowing about.</p></div><form onSubmit={e=>{e.preventDefault();setNotice("Thanks — you're on the list.");}}><input type="email" required placeholder="Your email address"/><button>JOIN ZURI ↗</button></form></section>
+  <footer><a className="logo" href="#"><b>Z</b>URI<span>.</span></a><p>Independent style. Discovered in one place.</p><div><a href="#shop">SHOP</a><a href="#boutiques">BOUTIQUES</a><a href="#">SELL ON ZURI</a><a href="#">HELP & SUPPORT</a></div><small>© 2026 ZURI MARKETPLACE <span>MADE FOR THE WAY WE MOVE.</span></small></footer>
+  {notice&&<div className="toast"><Check size={15}/>{notice}</div>}
+  {open&&<div className="backdrop" onClick={()=>setOpen(false)}><aside className="drawer" onClick={e=>e.stopPropagation()}><div className="drawerhead"><div><small>YOUR SELECTION</small><h2>Your bag ({cart.length})</h2></div><button onClick={()=>setOpen(false)}><X/></button></div>{bag.length===0?<div className="emptybag"><ShoppingBag size={32}/><h3>Your bag is waiting.</h3><p>Find something that feels like you.</p><button className="orangebtn" onClick={()=>setOpen(false)}>Explore pieces ↗</button></div>:<><div className="bagitems">{bag.map((p,i)=><div className="bagitem" key={p.id+"-"+i}><img src={p.image}/><div><small>{p.brand}</small><h3>{p.name}</h3>{money(p.price)}</div><button onClick={()=>setCart(v=>v.filter((_,j)=>j!==i))}><X size={15}/></button></div>)}</div><div className="total"><span>SUBTOTAL</span><b>{money(total)}</b><p>Delivery calculated at checkout.</p><button className="orangebtn" onClick={()=>setNotice("Checkout is a prototype. No payment has been taken.")}>Continue to checkout ↗</button></div></>}</aside></div>}
+ </main>
 }

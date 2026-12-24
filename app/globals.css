@@ -235,3 +235,30 @@ body{background:#050505;color:#fff;font-family:Manrope,"DM Sans",sans-serif}
  .hero-copy .orange-button{padding:10px 16px!important;font-size:11px!important}
  .category-section{border-radius:0!important}
 }
+
+
+/* Functional mobile page states: each bottom-nav destination becomes its own screen */
+@media(max-width:760px){
+ .marketplace.screen-cart .topline,.marketplace.screen-cart .brand-hero,.marketplace.screen-cart .discovery-bar,.marketplace.screen-cart .category-section,.marketplace.screen-cart .seller-band,.marketplace.screen-cart .brand-note,.marketplace.screen-cart .market-footer,
+ .marketplace.screen-orders .topline,.marketplace.screen-orders .brand-hero,.marketplace.screen-orders .discovery-bar,.marketplace.screen-orders .category-section,.marketplace.screen-orders .seller-band,.marketplace.screen-orders .brand-note,.marketplace.screen-orders .market-footer,
+ .marketplace.screen-profile .topline,.marketplace.screen-profile .brand-hero,.marketplace.screen-profile .discovery-bar,.marketplace.screen-profile .category-section,.marketplace.screen-profile .seller-band,.marketplace.screen-profile .brand-note,.marketplace.screen-profile .market-footer,
+ .marketplace.screen-videos .topline,.marketplace.screen-videos .brand-hero,.marketplace.screen-videos .discovery-bar,.marketplace.screen-videos .category-section,.marketplace.screen-videos .seller-band,.marketplace.screen-videos .brand-note,.marketplace.screen-videos .market-footer,
+ .marketplace.screen-stores .topline,.marketplace.screen-stores .brand-hero,.marketplace.screen-stores .discovery-bar,.marketplace.screen-stores .category-section,.marketplace.screen-stores .seller-band,.marketplace.screen-stores .brand-note,.marketplace.screen-stores .market-footer{display:none!important}
+ .marketplace.screen-cart .results-head,.marketplace.screen-orders .results-head,.marketplace.screen-profile .results-head{display:none!important}
+ .marketplace.screen-cart .results-section,.marketplace.screen-orders .results-section,.marketplace.screen-profile .results-section,.marketplace.screen-videos .results-section,.marketplace.screen-stores .results-section{min-height:calc(100svh - 121px)!important;padding:24px 18px 80px!important;background:#fff!important}
+ .marketplace.screen-cart .empty-state,.marketplace.screen-orders .empty-state,.marketplace.screen-profile .empty-state{margin-top:18px!important;padding:24px 16px!important;border:1px solid #eee!important}
+ .marketplace.screen-cart .empty-state b,.marketplace.screen-orders .empty-state b,.marketplace.screen-profile .empty-state b{display:block!important;font-size:20px!important;line-height:1.3!important}
+ .marketplace.screen-cart .empty-state p,.marketplace.screen-orders .empty-state p,.marketplace.screen-profile .empty-state p{font-size:13px!important;line-height:1.65!important}
+ .marketplace.screen-cart .empty-state button,.marketplace.screen-cart .empty-state a,.marketplace.screen-orders .empty-state a,.marketplace.screen-profile .empty-state a{display:inline-block!important;margin-top:12px!important}
+ .marketplace.screen-videos .results-head{display:flex!important}
+ .marketplace.screen-videos .results-head h2{font-size:18px!important}
+ .marketplace.screen-videos .tabs{display:none!important}
+ .marketplace.screen-videos .video-feed{display:flex!important;flex-direction:column!important;gap:18px!important}
+ .marketplace.screen-videos .video-card{width:100%!important}
+ .marketplace.screen-videos .video-frame{width:100%!important;aspect-ratio:9/16!important;max-height:65svh!important;background:#111!important}
+ .marketplace.screen-videos .video-frame video,.marketplace.screen-videos .video-frame iframe{width:100%!important;height:100%!important;object-fit:contain!important}
+ .marketplace.screen-stores .results-head{display:flex!important}
+ .marketplace.screen-stores .results-head h2{font-size:18px!important}
+ .marketplace.screen-stores .tabs{display:none!important}
+ .zuri-mobile-nav button{cursor:pointer!important}
+}

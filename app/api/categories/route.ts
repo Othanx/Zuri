@@ -8,15 +8,16 @@ export async function GET() {
     const categories = await prisma.category.findMany({
       where: { isActive: true, parentId: null },
       orderBy: { sortOrder: "asc" },
-      include: {
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        imageUrl: true,
         children: {
           where: { isActive: true },
           orderBy: { sortOrder: "asc" },
           select: { id: true, name: true, slug: true, imageUrl: true },
         },
-      },
-      select: {
-        id: true, name: true, slug: true, imageUrl: true, children: true,
       },
     });
     return NextResponse.json({ data: categories }, {

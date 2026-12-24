@@ -10,7 +10,7 @@ Configure a Neon connection string in Vercel as `POSTGRES_URL` for Production, P
 
 1. Confirm the selected Neon project and branch are the intended development database.
 2. Open the Neon SQL Editor for that branch.
-3. Run `migrations/202612240002_neon_marketplace_foundation.sql` once.
+3. Run `neon/migrations/202612240002_marketplace_foundation.sql` once.
 4. Confirm the tables exist: profiles, boutiques, categories, products, product_images, product_variants, carts, cart_items, orders, boutique_orders, order_items, reviews.
 
 The migration creates PostgreSQL tables, constraints, indexes, and initial ZURI categories. It does not configure authentication, storage, payment processing, row-level security, or seller/admin authorization. Those must be implemented in trusted server-side code before launch.

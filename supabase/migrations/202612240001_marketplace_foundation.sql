@@ -249,3 +249,12 @@ create policy "Published reviews are public" on public.reviews for select to ano
 -- No client-side INSERT/UPDATE policies for orders, boutique_orders, order_items or reviews.
 -- Implement checkout, stock reservation, seller acceptance, cancellation, payouts and verified reviews
 -- as server-side transactions/RPCs after payment-provider and webhook verification.
+
+-- Harden boutique onboarding: sellers cannot self-verify or change ownership.
+drop policy if exists "Sellers create own boutique" on public.boutiques;
+create policy "Sellers create pending own boutique" on public.boutiques
+for insert to authenticated with check (
+  owner_id = (select auth.uid()) and status = 'pending' and verified_at is null
+);
+revoke update on public.boutiques from authenticated;
+grant update (name, slug, description, logo_url, contact_phone) on public.boutiques to authenticated;
